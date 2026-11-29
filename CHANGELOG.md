@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.10.3 — 30 November 2026
+
+### Added
+- **Paid Events (ticket) orders complete automatically; Events products no
+  longer require processing.** Tickets are virtual but not downloadable, so
+  WooCommerce left card-paid ticket orders in Processing and buyers never got
+  the Order complete email. `woocommerce_order_item_needs_processing` now
+  returns false for an item in an Events category (parent product for
+  variations), read through `qhta_commerce_is_event_product()` and so the
+  `qhta_commerce_offline_gateway_categories` filter. WooCommerce still decides
+  the status: a ticket order, or a ticket plus a study package, goes to
+  Completed; an order with a physical item would still stop at Processing.
+  Bank-transfer orders are unchanged and stay On hold. New file
+  `includes/event-order-status.php`. Orders already in Processing are not
+  touched; bulk-mark them Completed by hand.
+
+## 1.10.2 — 31 October 2026
+
+### Changed
+- **Dietary Details placeholder simplified** to "Allergies or other dietary
+  needs." Bookings are one ticket per order, so asking bookers to list several
+  people was wrong. README wording to match.
+
+### Added
+- **Bank-transfer on-hold thank-you message.** A `bacs` order that is On hold
+  now reads "Thank you. Your order has been received and is on HOLD. Please
+  transfer payment using the bank details below." Card orders, and bank-transfer
+  orders already Processing or Completed, keep WooCommerce's default text. The
+  filter, `qhta_commerce_bacs_thankyou_text`, is in `includes/offline-gateways.php`.
+
 ## 1.10.1 — 28 October 2026
 
 From seeing the dietary question on the live checkout.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       QHTA Commerce
  * Description:       WooCommerce-side custom logic for qhta.com.au — purchase-gated content pages driven by a per-page product-ID field, a My Account tab listing what the customer can reach, store preview mode, shopfront personalisation (member-pricing banner, header cart button, styling for both), store checkout tweaks, and an "Access your resources" section on the thank-you page. No theme presentation, no conference domain logic.
- * Version:           1.10.1
+ * Version:           1.10.3
  * Author:            QHTA
  * License:           GPL-2.0-or-later
  * Requires at least: 6.0
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QHTA_COMMERCE_VERSION', '1.10.1' );
+define( 'QHTA_COMMERCE_VERSION', '1.10.3' );
 
 /**
  * Post meta holding the product ID that unlocks a page.
@@ -2159,11 +2159,13 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/offline-gateways.php';
 
 /*
  * Events: dietary field (defines qhta_commerce_cart_has_event(), used by the
- * checkout notices above), the attendees report, and event-page routing.
+ * checkout notices above), the attendees report, event-page routing, and
+ * auto-completing paid ticket orders.
  */
 require_once plugin_dir_path( __FILE__ ) . 'includes/event-checkout-fields.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/event-attendees-report.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/event-pages.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/event-order-status.php';
 
 /*
  * Healthcheck canaries.

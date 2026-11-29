@@ -145,3 +145,31 @@ function qhta_commerce_limit_offline_gateways( $gateways ) {
 	return $gateways;
 }
 add_filter( 'woocommerce_available_payment_gateways', 'qhta_commerce_limit_offline_gateways' );
+
+/**
+ * Tell a bank-transfer buyer their order is on hold until they pay.
+ *
+ * WooCommerce's default "Thank you. Your order has been received." reads as
+ * done. A BACS order is On hold until the transfer lands, and the bank details
+ * print directly below this line.
+ *
+ * Keyed on the gateway, not the product category: the filter above already
+ * limits bank transfer to Events carts, and the text is right for any BACS
+ * order. Card orders, and BACS orders already Processing or Completed, keep
+ * WooCommerce's text. $order is null or false on an invalid order key, hence
+ * the instanceof guard.
+ *
+ * @param string        $text  Default thank-you text.
+ * @param WC_Order|null $order Order being shown.
+ * @return string
+ */
+function qhta_commerce_bacs_thankyou_text( $text, $order ) {
+	if ( $order instanceof WC_Order
+		&& 'bacs' === $order->get_payment_method()
+		&& $order->has_status( 'on-hold' ) ) {
+		return __( 'Thank you. Your order has been received and is on HOLD. Please transfer payment using the bank details below.', 'qhta-commerce' );
+	}
+
+	return $text;
+}
+add_filter( 'woocommerce_thankyou_order_received_text', 'qhta_commerce_bacs_thankyou_text', 10, 2 );

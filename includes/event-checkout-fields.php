@@ -265,7 +265,7 @@ function qhta_commerce_render_dietary_field( $checkout = null ) {
 		array(
 			'type'              => 'textarea',
 			'label'             => __( 'Details', 'qhta-commerce' ),
-			'placeholder'       => __( 'Allergies or other needs. If booking for several people, list each name and their requirements.', 'qhta-commerce' ),
+			'placeholder'       => __( 'Allergies or other dietary needs.', 'qhta-commerce' ),
 			'required'          => false,
 			'class'             => array( 'form-row-wide', 'qhta-dietary-details' ),
 			'custom_attributes' => array( 'rows' => 2 ),

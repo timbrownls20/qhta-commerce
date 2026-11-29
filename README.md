@@ -720,6 +720,20 @@ print_r( array_keys( WC()->payment_gateways->get_available_payment_gateways() ) 
 Swap in a ticket product (with its variation ID as the third argument) and
 `bacs` should appear.
 
+### Thank-you text
+
+A bank-transfer order that is **On hold** gets its own thank-you line, via
+`woocommerce_thankyou_order_received_text`:
+
+> Thank you. Your order has been received and is on HOLD. Please transfer
+> payment using the bank details below.
+
+WooCommerce prints the bank details directly beneath it. Card orders, and bank
+transfer orders already Processing or Completed, keep WooCommerce's default
+"Thank you. Your order has been received." The check is on the gateway only,
+not the product category, because the filter above already limits bank transfer
+to Events carts.
+
 ## Events — conference tickets
 
 A product is a **ticket** when it is in an Events category: slug `events` by
@@ -814,9 +828,9 @@ Saved through the order object, so it works with HPOS and legacy storage:
 The admin order screen (after the billing address), the customer and admin
 emails, and the attendees report all read `_qhta_dietary`.
 
-**Limits:** there is one box per order, not one per attendee. The placeholder
-asks bookers to list each person's needs. The field is classic checkout only,
-because the block checkout ignores these hooks.
+**Limits:** there is one box per order. Bookings are one ticket per order, so
+that is one box per attendee. The field is classic checkout only, because the
+block checkout ignores these hooks.
 
 ### Event attendees — `includes/event-attendees-report.php`
 
@@ -887,6 +901,31 @@ curl -sI https://<site>/product/<4311-slug>/ | grep -iE '^(HTTP|location)'
 
 (The product is Private until launch, so a logged-out curl gets a 404. Check it
 as an admin in the browser until then.)
+
+### Order status — `includes/event-order-status.php`
+
+Tickets are virtual but not downloadable. WooCommerce only sends a paid order
+straight to **Completed** when every item is virtual *and* downloadable, so
+card-paid ticket orders used to stop at **Processing** and buyers never got the
+**Order complete** email.
+
+The plugin filters **`woocommerce_order_item_needs_processing`** and returns
+`false` for an item in an Events category, checked on the parent product for
+variations. The category comes from `qhta_commerce_is_event_product()`, i.e. the
+`qhta_commerce_offline_gateway_categories` filter, so widening that filter
+widens this too. WooCommerce's own `needs_processing()` still makes the call:
+
+| Order | Paid via | Status after payment |
+|---|---|---|
+| Ticket only | Card | Completed |
+| Ticket + study package | Card | Completed |
+| Study package only | Card | Completed (unchanged) |
+| Ticket + a physical product | Card | Processing (the physical item needs fulfilment) |
+| Any order | Bank transfer | On hold until an admin marks it paid (unchanged) |
+
+The filter runs at payment time only; orders already in Processing are not
+changed. The content gate is unaffected, because `wc_customer_bought_product()`
+accepts both Processing and Completed.
 
 ## Thank-you page — "Access your resources"
 
@@ -975,6 +1014,7 @@ qhta-commerce/
   includes/event-checkout-fields.php  Dietary field; cart-has-event helpers.
   includes/event-attendees-report.php WooCommerce -> Event attendees + CSV.
   includes/event-pages.php       Event page field and ticket routing.
+  includes/event-order-status.php Paid ticket orders go to Completed.
   assets/qhta-commerce.css       Banner and cart button. Shipped.
   scripts/build-zip.sh           Packages the deploy zip. Not shipped.
   README.md
